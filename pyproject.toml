@@ -1,0 +1,87 @@
+[project]
+name = "security-platform-integrations"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "datadog-api-client>=2.0.0",
+    "requests>=2.31.0",
+    "pytz>=2023.3",
+    "openpyxl>=3.1.0",
+    "pandas>=2.0.0",
+    "jira>=3.5.0",
+    "python-json-logger>=2.0.7",
+]
+
+[dependency-groups]
+lint = ["ruff", "ty"]
+test = ["pytest>=7.0.0", "pytest-cov"]
+dev = [
+    {include-group = "lint"},
+    {include-group = "test"},
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D",       # pydocstyle — no docstring enforcement
+    "COM812",  # missing trailing comma — conflicts with formatter
+    "ISC001",  # implicit string concat — conflicts with formatter
+    "ANN",     # flake8-annotations — ty handles this
+    "ERA001",  # commented-out code
+    "FBT",     # boolean-typed positional args — too noisy for this codebase
+    "TRY003",  # long messages in raise — acceptable pattern here
+    "EM101",   # string in raise — acceptable
+    "EM102",   # f-string in raise — acceptable
+    "S101",    # assert in tests
+    "PLR0912", # too many branches
+    "C901",    # too complex
+    "G004",    # f-strings in logging — accepted tradeoff for readability
+    "BLE001",  # broad except — intentional in integration error handlers
+    "T201",    # print — used in debug utilities (get_first_*.py, get_kandji_statuses.py)
+    "PLR2004", # magic values — HTTP status codes and numeric thresholds are self-documenting
+    "E501",    # line too long — Datadog API calls and pandas chains not worth splitting
+    "N802",    # function name should be lowercase — getLogger keeps public API
+    "ARG001",  # unused function argument — framework callback signatures
+    "PERF401", # list comprehension — clarity preferred
+    "PTH118",  # os.path.join — not migrating to pathlib in this pass
+    "PTH120",  # os.path.dirname — same as above
+    "PTH123",  # open() — same as above
+    "TC001",   # move to TYPE_CHECKING — not worth complexity here
+    "TC003",   # move stdlib to TYPE_CHECKING — same as above
+    "TRY400",  # use logging.exception — logging.error with exc_info is acceptable
+    "TRY300",  # try/else — not required
+    "TRY401",  # redundant exception in logging.exception — minor style
+    "G201",    # logging.error with exc_info — acceptable pattern
+    "RUF013",  # implicit Optional — addressed by ty
+    "F841",    # local variable assigned but unused — minor, not worth cluttering
+    "LOG015",  # root logger calls — datadog_logger.py intentionally configures root
+    "S105",    # hardcoded password — false positive on TOKEN_ENDPOINT variable name
+    "S113",    # requests without timeout — internal APIs; will add in follow-up
+    "DTZ005",  # datetime.now() without tz — pandas/Excel export, tz not relevant
+    "FURB162", # tz replace — same context as above
+    "SIM102",  # nested if — readability over style here
+    "SIM118",  # key in dict.keys() — minor
+    "PLR0911", # too many return statements — validation functions naturally branch
+    "PLR0913", # too many arguments — existing API surface
+    "PD901",   # df variable name — pandas convention (note: ruff may remove this rule)
+    "S603",    # subprocess check — ping is a system binary, not user-controlled input
+    "S607",    # partial executable path — ping is resolved via PATH, acceptable here
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "ANN", "PLR2004"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.rules]
+possibly-unresolved-reference = "warn"
+unused-ignore-comment = "warn"
+
